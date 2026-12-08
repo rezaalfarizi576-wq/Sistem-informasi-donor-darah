@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../data/models/blood_request_model.dart';
 import '../../../data/models/dispatch_ticket_model.dart';
+import '../../../data/repositories/auth_repository.dart';
 import '../../../data/repositories/blood_request_repository.dart';
 import '../../../data/repositories/tracking_repository.dart';
 import '../../../routes/app_router.dart';
@@ -75,6 +76,7 @@ class NotificationScreen extends StatefulWidget {
 }
 
 class _NotificationScreenState extends State<NotificationScreen> {
+  final _authRepo = AuthRepository();
   final _requestRepo = BloodRequestRepository();
   bool _isLoading = true;
   NotificationCategory _selectedCategory = NotificationCategory.all;
@@ -99,22 +101,38 @@ class _NotificationScreenState extends State<NotificationScreen> {
         }
       } catch (_) {}
 
+      // Ambil profil donor untuk menyaring berdasarkan golongan darah
+      final currentUser = await _authRepo.getCurrentUser();
+      final userBloodType = currentUser?.bloodType;
+      final userRhesus = currentUser?.rhesus;
+
       // Ambil permohonan aktif dari backend
       List<BloodRequestModel> requests = [];
+      bool nearbySuccess = false;
       try {
         requests = await _requestRepo.getNearbyRequests(
           lat: donorLat,
           lng: donorLng,
           maxRadius: 10.0,
         );
+        nearbySuccess = true;
       } catch (_) {}
 
-      if (requests.isEmpty) {
+      if (!nearbySuccess) {
         try {
-          // Hanya ambil permohonan yang telah diverifikasi dan disetujui admin
+          // Fallback jika endpoint nearby gagal: ambil yang diproses lalu saring golongan darah
           final diproses = await _requestRepo.getRequests(status: 'diproses');
           requests = diproses;
         } catch (_) {}
+      }
+
+      // Pastikan hanya permohonan yang cocok dengan golongan darah (dan rhesus) pendonor yang tampil
+      if (userBloodType != null && userBloodType.isNotEmpty) {
+        requests = requests.where((r) {
+          final matchBlood = r.bloodType == userBloodType;
+          final matchRhesus = userRhesus == null || userRhesus.isEmpty || r.rhesus.isEmpty || r.rhesus == userRhesus;
+          return matchBlood && matchRhesus;
+        }).toList();
       }
 
       // Gabungkan initialRequest jika ada

@@ -71,10 +71,16 @@ class _LoginScreenState extends State<LoginScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // Logo / Header
-                  const Icon(
-                    Icons.bloodtype,
-                    size: 72,
-                    color: Color(0xFFD32F2F),
+                  Center(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(24),
+                      child: Image.asset(
+                        'assets/logo_sidora.png',
+                        width: 112,
+                        height: 112,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 16),
                   const Text(

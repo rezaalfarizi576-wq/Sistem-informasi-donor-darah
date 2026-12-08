@@ -108,20 +108,37 @@ class _DonorDashboardScreenState extends State<DonorDashboardScreen> {
 
       // Saring permohonan darah yang berada dalam radius 5 - 10 km dari donor
       List<BloodRequestModel> nearby = [];
+      bool nearbySuccess = false;
       try {
         nearby = await _requestRepo.getNearbyRequests(
           lat: donorLat,
           lng: donorLng,
           maxRadius: 10.0,
         );
+        nearbySuccess = true;
       } catch (_) {}
+
+      final userBloodType = user?.bloodType;
+      final userRhesus = user?.rhesus;
+
+      bool matchesDonorBlood(BloodRequestModel r) {
+        if (userBloodType == null || userBloodType.isEmpty) return true;
+        final matchBlood = r.bloodType == userBloodType;
+        final matchRhesus =
+            userRhesus == null || userRhesus.isEmpty || r.rhesus.isEmpty || r.rhesus == userRhesus;
+        return matchBlood && matchRhesus;
+      }
+
+      nearby = nearby.where(matchesDonorBlood).toList();
 
       // Cari permintaan paling urgent
       BloodRequestModel? urgentReq;
       if (nearby.isNotEmpty) {
         urgentReq = nearby.first;
-      } else {
-        final requests = await _requestRepo.getRequests(status: 'diproses');
+      } else if (!nearbySuccess) {
+        final requests = (await _requestRepo.getRequests(status: 'diproses'))
+            .where(matchesDonorBlood)
+            .toList();
         if (requests.isNotEmpty) {
           urgentReq = requests.firstWhere(
             (r) =>
@@ -446,21 +463,74 @@ class _DonorDashboardScreenState extends State<DonorDashboardScreen> {
   // KARTU PERMINTAAN DARURAT (RED STROKE CARD)
   // ─────────────────────────────────────────────────────────────
   Widget _buildEmergencyRequestCard() {
-    // Ambil data jika tersedia dari backend atau gunakan referensi default
     final req = _urgentRequest;
-    final bloodLabel = req != null ? req.bloodLabel : 'O+';
-    final hospitalName = req?.hospitalName ?? 'RSUD Dr. Soegiri\nLamongan';
-    final distance = req != null
-        ? (req.distanceDisplay?.replaceAll(' km', '') ?? req.radiusKm.toStringAsFixed(1))
-        : '1.7';
-    final eta = req != null
-        ? '${((req.distanceKm ?? req.radiusKm) * 2.5).round().clamp(3, 30)}'
-        : '8';
-    final urgencyText = req != null
-        ? (req.urgencyLevel == 'kritis' || req.urgencyLevel == 'critical'
-            ? 'SEGERA'
-            : req.urgencyLevel.toUpperCase())
-        : 'SEGERA';
+    if (req == null) {
+      final userBlood = _currentUser?.bloodType?.isNotEmpty == true
+          ? '${_currentUser!.bloodType}${_currentUser!.rhesus ?? "+"}'
+          : 'Anda';
+      return Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFE2E8F0), width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 14,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.all(18),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF0FDF4),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: const Icon(Icons.verified_user_rounded, color: Color(0xFF16A34A), size: 26),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Belum Ada Panggilan Darurat ($userBlood)',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF0F172A),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Radar siaga aktif. Notifikasi akan muncul otomatis jika ada pasien yang membutuhkan golongan darah $userBlood di sekitar Anda.',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
+                      color: const Color(0xFF64748B),
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final bloodLabel = req.bloodLabel;
+    final hospitalName = req.hospitalName ?? 'RSUD Dr. Soegiri\nLamongan';
+    final distance = req.distanceDisplay?.replaceAll(' km', '') ?? req.radiusKm.toStringAsFixed(1);
+    final eta = '${((req.distanceKm ?? req.radiusKm) * 2.5).round().clamp(3, 30)}';
+    final urgencyText = (req.urgencyLevel == 'kritis' || req.urgencyLevel == 'critical'
+        ? 'SEGERA'
+        : req.urgencyLevel.toUpperCase());
 
     return Container(
       width: double.infinity,
@@ -1158,14 +1228,14 @@ class _DonorDashboardScreenState extends State<DonorDashboardScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 child: Row(
                   children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFDC2626),
-                        borderRadius: BorderRadius.circular(10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.asset(
+                        'assets/logo_sidora.png',
+                        width: 38,
+                        height: 38,
+                        fit: BoxFit.cover,
                       ),
-                      child: const Icon(Icons.water_drop_rounded, color: Colors.white, size: 22),
                     ),
                     const SizedBox(width: 10),
                     Column(

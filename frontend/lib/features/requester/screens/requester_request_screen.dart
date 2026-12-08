@@ -121,54 +121,17 @@ class _RequesterRequestScreenState extends State<RequesterRequestScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     if (_suratDokterFile == null) {
-      final proceed = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          title: Text(
-            'Surat Dokter Belum Terlampir',
-            style: GoogleFonts.plusJakartaSans(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-            ),
-          ),
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
           content: Text(
-            'Apakah Anda ingin mengirim permohonan tanpa surat dokter?\n\n'
-            'Verifikasi admin PMI mungkin memerlukan konfirmasi tambahan.',
-            style: GoogleFonts.plusJakartaSans(fontSize: 13),
+            'Foto Surat Keterangan Dokter wajib dilampirkan sebelum mengirim permohonan.',
+            style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(
-                'Batal',
-                style: GoogleFonts.plusJakartaSans(
-                  color: const Color(0xFF64748B),
-                ),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFDC2626),
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: Text(
-                'Tetap Kirim',
-                style: GoogleFonts.plusJakartaSans(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
+          backgroundColor: const Color(0xFFDC2626),
+          behavior: SnackBarBehavior.floating,
         ),
       );
-      if (proceed != true) return;
+      return;
     }
 
     setState(() => _isSubmitting = true);
@@ -1303,16 +1266,14 @@ class _RequesterRequestScreenState extends State<RequesterRequestScreen> {
   Widget _buildHeader() {
     return Row(
       children: [
-        // Badge Logo PMI Kotak Merah
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: const Color(0xFFDC2626),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: const Center(
-            child: Icon(Icons.add, color: Colors.white, size: 24),
+        // Badge Logo SIDORA PMI
+        ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: Image.asset(
+            'assets/logo_sidora.png',
+            width: 38,
+            height: 38,
+            fit: BoxFit.cover,
           ),
         ),
         const SizedBox(width: 10),

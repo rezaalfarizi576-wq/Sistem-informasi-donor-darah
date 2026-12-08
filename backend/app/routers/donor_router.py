@@ -344,11 +344,17 @@ def get_nearby_requests(
     donor_lng = lng if lng is not None else 112.418200
 
     # Hanya siarkan permohonan yang telah diverifikasi dan disetujui oleh admin (status: diproses)
-    active_requests = (
-        db.query(BloodRequest)
-        .filter(BloodRequest.status.in_(["diproses", "in_progress"]))
-        .all()
-    )
+    query = db.query(BloodRequest).filter(BloodRequest.status.in_(["diproses", "in_progress"]))
+
+    # Saring berdasarkan golongan darah (dan rhesus) pendonor yang sedang login
+    if current_user and current_user.blood_type:
+        query = query.filter(BloodRequest.blood_type == current_user.blood_type)
+        if current_user.rhesus:
+            query = query.filter(
+                (BloodRequest.rhesus == current_user.rhesus) | (BloodRequest.rhesus.is_(None))
+            )
+
+    active_requests = query.all()
 
     results = []
     for req in active_requests:

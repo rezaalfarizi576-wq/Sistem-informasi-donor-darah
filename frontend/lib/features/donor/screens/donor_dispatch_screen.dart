@@ -164,14 +164,14 @@ class _DonorDispatchScreenState extends State<DonorDispatchScreen> {
                       ),
                       const SizedBox(width: 8),
                     ],
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFDC2626),
-                        borderRadius: BorderRadius.circular(10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.asset(
+                        'assets/logo_sidora.png',
+                        width: 38,
+                        height: 38,
+                        fit: BoxFit.cover,
                       ),
-                      child: const Icon(Icons.water_drop_rounded, color: Colors.white, size: 22),
                     ),
                     const SizedBox(width: 10),
                     Column(
