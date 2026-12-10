@@ -608,15 +608,19 @@ class _DonorDispatchScreenState extends State<DonorDispatchScreen> {
                           children: [
                             const Icon(Icons.satellite_alt_rounded, size: 15, color: Color(0xFF16A34A)),
                             const SizedBox(width: 6),
-                            Text(
-                              'GPS Akurat (±2m) • UTD Command Link Active',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF15803D),
+                            Expanded(
+                              child: Text(
+                                'GPS Akurat (±2m) • UTD Command Link Active',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFF15803D),
+                                ),
                               ),
                             ),
-                            const Spacer(),
+                            const SizedBox(width: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                               decoration: BoxDecoration(

@@ -1782,46 +1782,51 @@ class _RequesterRequestScreenState extends State<RequesterRequestScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: isComplete ? const Color(0xFFDCFCE7) : const Color(0xFFFFF1F2),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(
-                      Icons.bloodtype_rounded,
-                      size: 18,
-                      color: isComplete ? const Color(0xFF16A34A) : const Color(0xFFDC2626),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Pemenuhan Kantong Darah',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w900,
-                          color: const Color(0xFF0F172A),
-                        ),
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: isComplete ? const Color(0xFFDCFCE7) : const Color(0xFFFFF1F2),
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                      Text(
-                        isComplete
-                            ? 'Seluruh kantong darah telah terpenuhi di faskes!'
-                            : '$accepted relawan siaga • $fulfilled dari $needed kantong tiba',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11,
-                          color: const Color(0xFF64748B),
-                        ),
+                      child: Icon(
+                        Icons.bloodtype_rounded,
+                        size: 18,
+                        color: isComplete ? const Color(0xFF16A34A) : const Color(0xFFDC2626),
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Pemenuhan Kantong Darah',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w900,
+                              color: const Color(0xFF0F172A),
+                            ),
+                          ),
+                          Text(
+                            isComplete
+                                ? 'Seluruh kantong darah telah terpenuhi di faskes!'
+                                : '$accepted relawan siaga • $fulfilled dari $needed kantong tiba',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              color: const Color(0xFF64748B),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
@@ -1832,7 +1837,7 @@ class _RequesterRequestScreenState extends State<RequesterRequestScreen> {
                 child: Text(
                   '$fulfilled / $needed KANTONG',
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 11,
+                    fontSize: 10.5,
                     fontWeight: FontWeight.w900,
                     color: isComplete ? const Color(0xFF16A34A) : const Color(0xFFDC2626),
                   ),
@@ -2531,12 +2536,16 @@ class _RequesterRequestScreenState extends State<RequesterRequestScreen> {
                               children: [
                                 Row(
                                   children: [
-                                    Text(
-                                      _activeRequest?.donorName ?? 'Relawan Siaga',
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 13.5,
-                                        fontWeight: FontWeight.w800,
-                                        color: const Color(0xFF0F172A),
+                                    Flexible(
+                                      child: Text(
+                                        _activeRequest?.donorName ?? 'Relawan Siaga',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: const Color(0xFF0F172A),
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(width: 4),
@@ -2601,21 +2610,27 @@ class _RequesterRequestScreenState extends State<RequesterRequestScreen> {
                       // Baris Bawah: Info Kendaraan & 2 Tombol
                       Row(
                         children: [
-                          Row(
-                            children: [
-                              const Icon(Icons.two_wheeler_rounded, size: 14, color: Color(0xFF64748B)),
-                              const SizedBox(width: 4),
-                              Text(
-                                'Honda Beat S 4821 JX',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF64748B),
+                          Expanded(
+                            child: Row(
+                              children: [
+                                const Icon(Icons.two_wheeler_rounded, size: 14, color: Color(0xFF64748B)),
+                                const SizedBox(width: 4),
+                                Expanded(
+                                  child: Text(
+                                    'Honda Beat S 4821 JX',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                      color: const Color(0xFF64748B),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                          const Spacer(),
+                          const SizedBox(width: 8),
                           // Tombol Telepon
                           InkWell(
                             onTap: () {
